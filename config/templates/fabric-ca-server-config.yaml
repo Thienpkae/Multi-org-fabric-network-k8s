@@ -1,0 +1,106 @@
+version: 1.5.2
+port: 443
+cors:
+  enabled: false
+  origins:
+    - "*"
+debug: false
+crlsizelimit: 512000
+tls:
+  enabled: true
+  certfile:
+  keyfile:
+  clientauth:
+    type: noclientcert
+    certfiles:
+ca:
+  name: ${ORG}-ca
+  keyfile:
+  certfile:
+  chainfile:
+crl:
+  expiry: 24h
+registry:
+  maxenrollments: -1
+  identities:
+    - name: rcaadmin
+      pass: rcaadminpw
+      type: client
+      affiliation: ""
+      attrs:
+        hf.Registrar.Roles: "*"
+        hf.Registrar.DelegateRoles: "*"
+        hf.Revoker: true
+        hf.IntermediateCA: true
+        hf.GenCRL: true
+        hf.Registrar.Attributes: "*"
+        hf.AffiliationMgr: true
+db:
+  type: sqlite3
+  datasource: fabric-ca-server.db
+  tls:
+    enabled: false
+ldap:
+  enabled: false
+affiliations:
+  ${ORG}:
+    - department1
+signing:
+  default:
+    usage:
+      - digital signature
+    expiry: 8760h
+  profiles:
+    ca:
+      usage:
+        - cert sign
+        - crl sign
+      expiry: 43800h
+      caconstraint:
+        isca: true
+        maxpathlen: 0
+    tls:
+      usage:
+        - signing
+        - key encipherment
+        - server auth
+        - client auth
+        - key agreement
+      expiry: 8760h
+csr:
+  cn: fabric-ca-server
+  keyrequest:
+    algo: ecdsa
+    size: 256
+  names:
+    - C: US
+      ST: "North Carolina"
+      L:
+      O: Hyperledger
+      OU: Fabric
+  hosts:
+    - localhost
+    - 127.0.0.1
+    - ${ORG}-ca
+    - ${ORG}-ca.${ORG_NS}.svc.cluster.local
+  ca:
+    expiry: 131400h
+    pathlength: 1
+bccsp:
+  default: SW
+  sw:
+    hash: SHA2
+    security: 256
+    filekeystore:
+      keystore: msp/keystore
+cfg:
+  identities:
+    passwordattempts: 10
+operations:
+  listenAddress: 127.0.0.1:9443
+  tls:
+    enabled: false
+metrics:
+  provider: disabled
+
+
